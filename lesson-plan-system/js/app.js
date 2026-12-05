@@ -149,7 +149,6 @@ function openLoginModal(preselectPersonId = null, nextAction = null) {
     .join("");
 
   updateLoginRolePreview(targetId);
-  document.getElementById("loginPinInput").value = "1234";
   modal.classList.remove("hidden");
 }
 
@@ -178,6 +177,91 @@ function updateLoginRolePreview(personId) {
     <div class="text-xs text-indigo-700 mt-0.5">${p.roleBadge}</div>
     <div class="text-xs text-slate-600 mt-1">${permDesc}</div>
   `;
+
+  const pinInput = document.getElementById("loginPinInput");
+  const pinHint = document.getElementById("loginPinHint");
+  const isFirstLogin = !p.pinChanged && (p.pin || "1234") === "1234";
+  if (pinInput) {
+    pinInput.value = "";
+    pinInput.placeholder = isFirstLogin ? "เข้าใช้ครั้งแรก กรอก 1234" : "กรอกรหัสผ่านส่วนตัว...";
+  }
+  if (pinHint) {
+    pinHint.innerHTML = isFirstLogin
+      ? `<span class="text-amber-700 font-medium"><i class="fa-solid fa-key mr-1"></i>เข้าใช้งานครั้งแรก: กรอกรหัสเริ่มต้น <code>1234</code> จากนั้นระบบจะให้ตั้งรหัสผ่านใหม่</span>`
+      : `<span class="text-emerald-700 font-medium"><i class="fa-solid fa-shield-halved mr-1"></i>บัญชีนี้เปลี่ยนรหัสผ่านแล้ว กรุณากรอกรหัสผ่านส่วนตัวของคุณ</span>`;
+  }
+}
+
+let pendingPinChangeAction = null;
+
+function openChangePinModal(user, nextAction = null) {
+  pendingPinChangeAction = nextAction;
+  const modal = document.getElementById("changePinModal");
+  if (!modal) return;
+  const sub = document.getElementById("changePinUserSubtitle");
+  if (sub) sub.textContent = `${user.name} (${user.roleBadge})`;
+  const newPinEl = document.getElementById("newPinInput");
+  const confirmEl = document.getElementById("confirmNewPinInput");
+  if (newPinEl) newPinEl.value = "";
+  if (confirmEl) confirmEl.value = "";
+  modal.classList.remove("hidden");
+  if (newPinEl) setTimeout(() => newPinEl.focus(), 50);
+}
+
+function cancelFirstTimePinChange() {
+  const modal = document.getElementById("changePinModal");
+  if (modal) modal.classList.add("hidden");
+  currentUser = null;
+  pendingPinChangeAction = null;
+  renderAll();
+  showToast("ยกเลิกการเปลี่ยนรหัสผ่าน กรุณาลงชื่อเข้าใช้ใหม่อีกครั้ง", "info");
+}
+
+function handleChangePinSubmit(event) {
+  event.preventDefault();
+  if (!currentUser) return;
+  const newPin = document.getElementById("newPinInput").value.trim();
+  const confirmPin = document.getElementById("confirmNewPinInput").value.trim();
+
+  if (newPin.length < 4) {
+    showToast("รหัสผ่านใหม่ต้องมีอย่างน้อย 4 ตัวอักษรหรือตัวเลข", "error");
+    return;
+  }
+  if (newPin === "1234") {
+    showToast("กรุณาตั้งรหัสผ่านใหม่ที่ไม่ซ้ำกับรหัสเริ่มต้น 1234", "error");
+    return;
+  }
+  if (newPin !== confirmPin) {
+    showToast("รหัสผ่านใหม่ทั้งสองช่องไม่ตรงกัน", "error");
+    return;
+  }
+
+  currentUser.pin = newPin;
+  currentUser.pinChanged = true;
+  DataStore.addLog(currentUser.name, "CHANGE_PIN", "เปลี่ยนรหัสผ่านส่วนตัวหลังเข้าใช้งานครั้งแรก");
+  DataStore.saveLocal();
+
+  const modal = document.getElementById("changePinModal");
+  if (modal) modal.classList.add("hidden");
+
+  completeLoginNavigation(currentUser, pendingPinChangeAction);
+  pendingPinChangeAction = null;
+  showToast("บันทึกรหัสผ่านใหม่เรียบร้อยแล้ว! ครั้งถัดไปใช้รหัสผ่านนี้เข้าสู่ระบบ", "success");
+}
+
+function completeLoginNavigation(user, nextAction) {
+  const nameInput = document.getElementById("memoTeacherName");
+  const posInput = document.getElementById("memoTeacherPosition");
+  if (nameInput) nameInput.value = user.name;
+  if (posInput) posInput.value = user.position;
+
+  if (nextAction === "create") {
+    switchTab("create");
+  } else if (nextAction === "list") {
+    switchTab("list");
+  } else {
+    renderAll();
+  }
 }
 
 function handleLoginSubmit(event) {
@@ -187,8 +271,13 @@ function handleLoginSubmit(event) {
   const user = DataStore.data.personnel.find((x) => x.id === personId);
   if (!user) return;
 
-  if (pin !== (user.pin || "1234")) {
-    showToast("รหัสผ่าน (PIN) ไม่ถูกต้อง (รหัสเริ่มต้นคือ 1234)", "error");
+  const expectedPin = user.pin || "1234";
+  if (pin !== expectedPin) {
+    const errMsg =
+      !user.pinChanged && expectedPin === "1234"
+        ? "รหัสผ่าน (PIN) ไม่ถูกต้อง (เข้าใช้ครั้งแรกกรอก 1234)"
+        : "รหัสผ่าน (PIN) ไม่ถูกต้อง กรุณาลองใหม่อีกครั้ง";
+    showToast(errMsg, "error");
     return;
   }
 
@@ -196,20 +285,15 @@ function handleLoginSubmit(event) {
   DataStore.addLog(user.name, "USER_LOGIN", `ลงชื่อเข้าใช้งานในบทบาท: ${user.roleBadge}`);
   closeLoginModal();
 
-  // กรอกชื่อครูในฟอร์มสร้างบันทึกข้อความให้ตรงกับผู้ที่ล็อกอิน
-  const nameInput = document.getElementById("memoTeacherName");
-  const posInput = document.getElementById("memoTeacherPosition");
-  if (nameInput) nameInput.value = user.name;
-  if (posInput) posInput.value = user.position;
+  const nextAction = pendingLoginPersonId ? pendingLoginPersonId.nextAction : null;
 
-  if (pendingLoginPersonId && pendingLoginPersonId.nextAction === "create") {
-    switchTab("create");
-  } else if (pendingLoginPersonId && pendingLoginPersonId.nextAction === "list") {
-    switchTab("list");
-  } else {
-    renderAll();
+  // บังคับเปลี่ยนรหัสผ่านเมื่อเข้าใช้งานครั้งแรกด้วยรหัสเริ่มต้น 1234
+  if (!user.pinChanged && expectedPin === "1234") {
+    openChangePinModal(user, nextAction);
+    return;
   }
 
+  completeLoginNavigation(user, nextAction);
   showToast(`ลงชื่อเข้าใช้สำเร็จ: ${user.name} (${user.roleBadge})`, "success");
 }
 
