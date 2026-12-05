@@ -1,0 +1,22 @@
+{
+  "name": "ระบบส่งแผนการจัดการเรียนรู้ โรงเรียนวัดราษฎร์บำรุง",
+  "short_name": "ส่งแผน รร.วัดราษฎร์บำรุง",
+  "description": "ระบบส่งแผนการจัดการเรียนรู้และขออนุมัติใช้แผน โรงเรียนวัดราษฎร์บำรุง อ.หนองแค จ.สระบุรี",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0f172a",
+  "theme_color": "#4f46e5",
+  "orientation": "any",
+  "icons": [
+    {
+      "src": "img/garuda.jpg",
+      "sizes": "192x192",
+      "type": "image/jpeg"
+    },
+    {
+      "src": "img/garuda.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg"
+    }
+  ]
+}

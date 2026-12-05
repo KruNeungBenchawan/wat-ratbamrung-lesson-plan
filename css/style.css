@@ -1,0 +1,177 @@
+@import url('https://fonts.googleapis.com/css2?family=Sarabun:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=Prompt:wght@400;500;600;700&display=swap');
+
+:root {
+  --font-heading: 'Prompt', sans-serif;
+  --font-body: 'Sarabun', sans-serif;
+}
+
+body {
+  font-family: var(--font-body);
+  background-color: #f1f5f9;
+  color: #1e293b;
+  -webkit-tap-highlight-color: transparent;
+}
+
+h1, h2, h3, h4, h5, h6, .font-heading {
+  font-family: var(--font-heading);
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #f1f5f9;
+}
+::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 9999px;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.animate-fade-in {
+  animation: fadeIn 0.2s ease-out forwards;
+}
+
+/* รูปแบบกระดาษบันทึกข้อความราชการ A4 มาตรฐานหนังสือราชการ */
+.official-memo-paper {
+  font-family: 'TH SarabunPSK', 'TH Sarabun New', 'Sarabun', sans-serif;
+  background: #ffffff;
+  color: #000000;
+  width: 100%;
+  max-width: 210mm;
+  min-height: 297mm;
+  margin: 0 auto;
+  padding: 15mm 20mm 15mm 25mm;
+  box-sizing: border-box;
+  line-height: 1.55;
+  font-size: 15px;
+  box-shadow: 0 10px 30px -5px rgba(15, 23, 42, 0.12);
+  border: 1px solid #e2e8f0;
+}
+
+/* ปรับขนาดกระดาษบันทึกข้อความอัตโนมัติสำหรับหน้าจอมือถือและแท็บเล็ต */
+@media (max-width: 640px) {
+  .official-memo-paper {
+    padding: 16px 14px;
+    min-height: auto;
+    font-size: 13.5px;
+    line-height: 1.55;
+  }
+  .memo-approval-table td {
+    padding: 8px 8px !important;
+    font-size: 12.5px;
+  }
+}
+
+.memo-line-border {
+  border-bottom: 1.5px solid #000;
+}
+
+.memo-approval-table {
+  width: 100%;
+  border-collapse: collapse;
+  border: 1.2px solid #000;
+}
+
+.memo-approval-table td {
+  border: 1.2px solid #000;
+  vertical-align: top;
+  padding: 10px 14px;
+}
+
+.memo-checkbox {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 15px;
+  height: 15px;
+  border: 1.4px solid #000;
+  margin-right: 5px;
+  font-size: 12px;
+  font-weight: bold;
+  line-height: 1;
+  vertical-align: middle;
+}
+
+.signature-handwriting {
+  font-family: 'Sarabun', cursive, sans-serif;
+  font-style: italic;
+  color: #1d4ed8;
+  font-weight: 600;
+}
+
+/* Safe area สำหรับ iPhone / iPad */
+.safe-area-bottom {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+/* สำหรับสั่งพิมพ์เอกสารบันทึกข้อความ A4 (เริ่มชิดขอบบนตามมาตรฐานราชการ และพอดีใน 1 หน้าเสมอ) */
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 0;
+  }
+  html, body {
+    width: 210mm !important;
+    height: auto !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #fff !important;
+  }
+  body > *:not(main) {
+    display: none !important;
+  }
+  main {
+    max-width: none !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+  main > section:not(#view-list) {
+    display: none !important;
+  }
+  #view-list {
+    display: block !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+  #view-list > div:first-child,
+  #approvalActionPanel,
+  .no-print-in-memo,
+  #mobileBottomNav,
+  #toastContainer {
+    display: none !important;
+  }
+  #view-list > div:nth-child(2),
+  #view-list .overflow-x-auto {
+    display: block !important;
+    width: 100% !important;
+    overflow: visible !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+  #print-memo-area {
+    position: static !important;
+    width: 210mm !important;
+    min-height: 0 !important;
+    max-height: 295mm !important;
+    overflow: hidden !important;
+    margin: 0 auto !important;
+    padding: 15mm 20mm 12mm 25mm !important;
+    box-shadow: none !important;
+    border: none !important;
+    font-size: 14.5px !important;
+    line-height: 1.5 !important;
+    page-break-inside: avoid !important;
+    page-break-after: avoid !important;
+  }
+  #print-memo-area .memo-approval-table td {
+    padding: 8px 12px !important;
+  }
+}
