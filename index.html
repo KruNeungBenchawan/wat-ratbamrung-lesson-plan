@@ -163,7 +163,7 @@
         <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm flex items-center justify-between">
           <div>
             <p class="text-xs text-slate-500">ผู้บริหารและคณะครูทั้งหมด</p>
-            <p id="homeStatPersonnel" class="font-heading text-2xl font-bold text-slate-900 mt-1">16 ท่าน</p>
+            <p id="homeStatPersonnel" class="font-heading text-2xl font-bold text-slate-900 mt-1">17 ท่าน</p>
           </div>
           <div class="w-11 h-11 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-lg">
             <i class="fa-solid fa-users"></i>
@@ -173,7 +173,7 @@
         <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm flex items-center justify-between">
           <div>
             <p class="text-xs text-slate-500">ครูที่ส่งแผนการสอนแล้ว</p>
-            <p id="homeStatSubmittedTeachers" class="font-heading text-2xl font-bold text-sky-600 mt-1">0 / 14 ท่าน</p>
+            <p id="homeStatSubmittedTeachers" class="font-heading text-2xl font-bold text-sky-600 mt-1">0 / 15 ท่าน</p>
           </div>
           <div class="w-11 h-11 rounded-2xl bg-sky-50 text-sky-600 flex items-center justify-center text-lg">
             <i class="fa-solid fa-chalkboard-user"></i>
@@ -265,10 +265,10 @@
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
           <div>
             <h3 class="font-heading font-bold text-lg text-slate-900">
-              ลงชื่อเข้าใช้งานสำหรับครูผู้สอนและบุคลากร (ครบทั้ง ๑๖ ท่าน)
+              ลงชื่อเข้าใช้งานสำหรับครูผู้สอนและบุคลากร (ครบทั้ง ๑๗ ท่าน)
             </h3>
             <p class="text-xs text-slate-500">
-              คลิกปุ่ม "ลงชื่อเข้าส่งแผน" ที่การ์ดชื่อของท่าน (รหัสผ่านเริ่มต้น: <code>1234</code>)
+              คลิกปุ่ม "ลงชื่อเข้าส่งแผน" ที่การ์ดชื่อของท่าน (เข้าใช้งานครั้งแรกกรอก <code>1234</code> แล้วตั้งรหัสผ่านใหม่)
             </p>
           </div>
 
@@ -494,11 +494,11 @@
           <div class="p-5 rounded-2xl bg-indigo-50/60 border border-indigo-200 space-y-3">
             <h3 class="font-heading font-bold text-base text-indigo-900 flex items-center gap-2">
               <span class="w-7 h-7 rounded-full bg-indigo-600 text-white text-xs flex items-center justify-center font-bold">๑</span>
-              การลงชื่อเข้าใช้และส่งแผนการสอน (สำหรับครูผู้สอนทั้ง ๑๔ ท่าน)
+              การลงชื่อเข้าใช้และส่งแผนการสอน (สำหรับครูผู้สอนทั้ง ๑๕ ท่าน)
             </h3>
             <ol class="list-decimal list-inside space-y-2 pl-2 text-slate-700">
               <li>
-                คลิกปุ่ม <strong>"ลงชื่อเข้าส่งแผน"</strong> ตรงการ์ดชื่อของท่านในหน้าแรก แล้วกรอกรหัสผ่าน (รหัสเริ่มต้นคือ <code>1234</code>)
+                คลิกปุ่ม <strong>"ลงชื่อเข้าส่งแผน"</strong> ตรงการ์ดชื่อของท่านในหน้าแรก แล้วกรอกรหัสผ่าน (เข้าใช้งานครั้งแรกกรอกรหัสเริ่มต้น <code>1234</code> จากนั้นระบบจะให้เปลี่ยนรหัสผ่านใหม่เป็นของตนเองสำหรับใช้ในครั้งถัดไป)
               </li>
               <li>
                 เพิ่มรายวิชาที่สอนและคลิก <strong>"เลือกอัปโหลดไฟล์แผนการสอน"</strong> ไฟล์จะถูกบันทึกเข้าสู่ <strong>พื้นที่เก็บไฟล์ทั้งหมด</strong> ของโรงเรียนโดยอัตโนมัติ
@@ -556,7 +556,7 @@
             ระบบจัดการฐานข้อมูลสำหรับผู้ดูแลระบบ (Admin Database)
           </h2>
           <p class="text-xs sm:text-sm text-slate-300">
-            ประกอบด้วย ๕ ตารางมาตรฐาน: <code>Memos</code>, <code>Personnel</code> (๑๖ ท่าน), <code>Subjects/Files</code>, <code>Settings</code>, และ <code>Logs</code>
+            ประกอบด้วย ๕ ตารางมาตรฐาน: <code>Memos</code>, <code>Personnel</code> (๑๗ ท่าน), <code>Subjects/Files</code>, <code>Settings</code>, และ <code>Logs</code>
           </p>
         </div>
 
@@ -633,7 +633,7 @@
               ๑. ตาราง Memos (บันทึกข้อความ)
             </button>
             <button id="admin-db-btn-personnel" onclick="switchAdminDbSubTab('personnel')" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">
-              ๒. ตาราง Personnel (ครูทั้ง ๑๖ ท่าน)
+              ๒. ตาราง Personnel (บุคลากรทั้ง ๑๗ ท่าน)
             </button>
             <button id="admin-db-btn-subjects" onclick="switchAdminDbSubTab('subjects')" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">
               ๓. ตาราง Files (คลังไฟล์แผนทั้งหมด)
@@ -1097,73 +1097,6 @@
   </div>
 
   <!-- ================================================================== -->
-  <!-- MODAL 1B: หน้าต่างบังคับเปลี่ยนรหัสผ่านเมื่อเข้าใช้งานครั้งแรก -->
-  <!-- ================================================================== -->
-  <div
-    id="changePinModal"
-    class="hidden fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4"
-  >
-    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-4 animate-fade-in">
-      <div class="flex items-start justify-between border-b border-slate-100 pb-3">
-        <div class="flex items-center gap-3">
-          <div class="w-10 h-10 rounded-2xl bg-amber-500 text-white flex items-center justify-center text-lg">
-            <i class="fa-solid fa-key"></i>
-          </div>
-          <div>
-            <h3 class="font-heading font-bold text-base text-slate-900">เปลี่ยนรหัสผ่านใหม่</h3>
-            <p id="changePinUserSubtitle" class="text-xs text-slate-500">กรุณาตั้งรหัสผ่านส่วนตัวสำหรับการเข้าใช้งานครั้งถัดไป</p>
-          </div>
-        </div>
-      </div>
-
-      <div class="p-3 rounded-2xl bg-amber-50 border border-amber-200 text-xs text-amber-900">
-        <i class="fa-solid fa-circle-info mr-1 text-amber-600"></i>
-        คุณเข้าสู่ระบบด้วยรหัสเริ่มต้น (<code>1234</code>) เป็นครั้งแรก กรุณาตั้งรหัสผ่านใหม่ (อย่างน้อย 4 ตัวอักษร/ตัวเลข และไม่ซ้ำกับ <code>1234</code>)
-      </div>
-
-      <form onsubmit="handleChangePinSubmit(event)" class="space-y-3.5">
-        <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1">รหัสผ่านใหม่</label>
-          <input
-            type="password"
-            id="newPinInput"
-            minlength="4"
-            required
-            placeholder="อย่างน้อย 4 ตัวอักษร/ตัวเลข"
-            class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm font-mono tracking-widest"
-          />
-        </div>
-        <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1">ยืนยันรหัสผ่านใหม่อีกครั้ง</label>
-          <input
-            type="password"
-            id="confirmNewPinInput"
-            minlength="4"
-            required
-            placeholder="กรอกรหัสผ่านใหม่อีกครั้ง..."
-            class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm font-mono tracking-widest"
-          />
-        </div>
-        <div class="flex items-center justify-end gap-2 pt-2">
-          <button
-            type="button"
-            onclick="cancelFirstTimePinChange()"
-            class="px-4 py-2 rounded-xl border border-slate-200 text-xs font-medium text-slate-600 hover:bg-slate-50"
-          >
-            ยกเลิก
-          </button>
-          <button
-            type="submit"
-            class="px-5 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold shadow-md transition"
-          >
-            <i class="fa-solid fa-check mr-1.5"></i>บันทึกรหัสผ่านใหม่
-          </button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- ================================================================== -->
   <!-- MODAL 3: หน้าต่างเข้าใช้งานจากทุกอุปกรณ์ (Multi-Device QR Code & PWA Modal) -->
   <!-- ================================================================== -->
   <div
@@ -1213,7 +1146,7 @@
                 type="text"
                 id="cloudWebAppUrlInput"
                 readonly
-                value="https://wat-ratbamrung-lesson-plan.netlify.app"
+                value="https://kruneungbenchawan.github.io/wat-ratbamrung-lesson-plan/"
                 class="w-full text-xs font-mono text-indigo-900 bg-transparent focus:outline-none"
               />
               <button
@@ -1228,7 +1161,7 @@
 
           <a
             id="cloudWebAppOpenBtn"
-            href="https://wat-ratbamrung-lesson-plan.netlify.app"
+            href="https://kruneungbenchawan.github.io/wat-ratbamrung-lesson-plan/"
             target="_blank"
             class="w-full py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold text-center shadow-sm transition flex items-center justify-center gap-1.5"
           >

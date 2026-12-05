@@ -8,7 +8,8 @@
 ## 🌐 ลิงก์เข้าใช้งานเว็บแอปจากทุกอุปกรณ์
 
 1. **ลิงก์เว็บแอปออนไลน์ (Cloud HTTPS — เข้าได้จากทุกที่ผ่าน 4G/5G/Wi-Fi):**
-   - 🔗 **https://wat-ratbamrung-lesson-plan.netlify.app**
+   - 🔗 **https://kruneungbenchawan.github.io/wat-ratbamrung-lesson-plan/** (GitHub Pages หลัก)
+   - 🔗 **https://wat-ratbamrung-lesson-plan.netlify.app** (Netlify สำรอง)
 2. **ลิงก์เครือข่าย Wi-Fi ภายในโรงเรียน (LAN Server):**
    - 🔗 **http://192.168.1.5:8080** (และ **http://localhost:8080** บนเครื่องแม่ข่าย)
 3. **ฐานข้อมูล Google Sheets ออนไลน์:**
