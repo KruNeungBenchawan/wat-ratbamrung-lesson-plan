@@ -16,7 +16,7 @@ function toThaiNumber(val) {
 }
 
 let deferredPwaPrompt = null;
-const CLOUD_WEB_APP_URL = "https://wat-ratbamrung-lesson-plan.netlify.app";
+const CLOUD_WEB_APP_URL = "https://kruneungbenchawan.github.io/wat-ratbamrung-lesson-plan/";
 const DEFAULT_LAN_URL = "http://192.168.1.5:8080";
 
 // รูปตราครุฑราชการจากไฟล์บันทึกข้อความต้นฉบับ (ขนาดมาตรฐานราชการ 1.5 ซม.)
