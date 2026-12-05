@@ -1,0 +1,8 @@
+node_modules/
+.netlify/
+*.docx
+*.xlsx
+!lesson-plan-system/database/*.xlsx
+แผนครูหนึ่ง/
+บันทึกข้อความอนุมัติใช้แผน.pdf
+

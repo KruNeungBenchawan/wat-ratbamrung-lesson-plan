@@ -1,0 +1,1230 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <meta name="theme-color" content="#4f46e5" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="ส่งแผน รร.วัดราษฎร์ฯ" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="img/garuda.jpg" />
+  <title>ระบบขออนุมัติใช้แผนการจัดการเรียนรู้ | โรงเรียนวัดราษฎร์บำรุง</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <!-- QRCode.js สำหรับสร้าง QR Code สแกนเข้าใช้งานจากมือถือ/แท็บเล็ต -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <!-- Custom Styles -->
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body class="min-h-screen flex flex-col bg-slate-100 text-slate-800 pb-20 lg:pb-0">
+
+  <!-- แถบแสดงชื่อผู้ลงชื่อเข้าใช้ปัจจุบัน & ปุ่มเข้าสู่ระบบตามบทบาท & ปุ่มเข้าใช้ทุกอุปกรณ์ -->
+  <div class="bg-slate-900 text-white text-xs py-2 px-3 sm:px-4 border-b border-slate-800">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 font-semibold">
+          <i class="fa-solid fa-user-check mr-1"></i>ผู้ใช้งาน:
+        </span>
+        <span id="currentRoleBadge" class="text-amber-300 font-semibold truncate max-w-[220px] sm:max-w-none"></span>
+        <span class="hidden md:inline-flex items-center gap-1 px-2 py-0.5 rounded bg-sky-500/20 text-sky-300 border border-sky-400/30 text-[11px]">
+          <i class="fa-solid fa-mobile-screen-button"></i> รองรับมือถือ • แท็บเล็ต • คอมพิวเตอร์
+        </span>
+      </div>
+      <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+        <button
+          onclick="openMultiDeviceModal()"
+          class="px-2.5 sm:px-3 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-semibold transition flex items-center gap-1.5 shadow-sm"
+        >
+          <i class="fa-solid fa-qrcode"></i>
+          <span>เข้าใช้จากทุกอุปกรณ์ / QR Code</span>
+        </button>
+        <button
+          id="pwaInstallBtnTop"
+          onclick="triggerPwaInstall()"
+          class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-indigo-300 border border-indigo-400/30 font-semibold transition flex items-center gap-1"
+          title="ติดตั้งเว็บแอปลงหน้าจอมือถือหรือคอมพิวเตอร์"
+        >
+          <i class="fa-solid fa-download"></i>
+          <span class="hidden sm:inline">ติดตั้งแอป</span>
+        </button>
+        <button
+          onclick="openLoginModal()"
+          class="px-2.5 sm:px-3 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-semibold transition flex items-center gap-1.5"
+        >
+          <i class="fa-solid fa-right-to-bracket"></i>
+          <span>สลับบทบาทผู้ใช้งาน</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Header โรงเรียนวัดราษฎร์บำรุง -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-4">
+      <div class="flex items-center gap-3 cursor-pointer" onclick="switchTab('home')">
+        <div class="w-11 h-11 rounded-2xl bg-indigo-600 text-white flex items-center justify-center shadow-sm text-xl">
+          <i class="fa-solid fa-school"></i>
+        </div>
+        <div>
+          <h1 class="font-heading font-bold text-base sm:text-lg text-slate-900">
+            ระบบส่งแผนการจัดการเรียนรู้และขออนุมัติใช้แผน
+          </h1>
+          <p class="text-xs text-slate-500">
+            โรงเรียนวัดราษฎร์บำรุง อำเภอหนองแค จังหวัดสระบุรี (สพป.สระบุรี เขต ๒)
+          </p>
+        </div>
+      </div>
+
+      <!-- เมนูหลัก 6 แท็บ -->
+      <div class="flex flex-wrap items-center gap-1.5">
+        <button id="tab-btn-home" onclick="switchTab('home')" class="px-3.5 py-2 rounded-xl font-medium text-xs sm:text-sm bg-indigo-600 text-white shadow-sm transition flex items-center gap-1.5">
+          <i class="fa-solid fa-house-user"></i>
+          <span>หน้าแรกเข้าใช้งาน</span>
+        </button>
+
+        <button id="tab-btn-create" onclick="switchTab('create')" class="px-3.5 py-2 rounded-xl font-medium text-xs sm:text-sm text-slate-600 hover:bg-slate-100 transition flex items-center gap-1.5">
+          <i class="fa-solid fa-cloud-arrow-up"></i>
+          <span>อัปโหลดแผนรายวิชา</span>
+        </button>
+
+        <button id="tab-btn-list" onclick="switchTab('list')" class="px-3.5 py-2 rounded-xl font-medium text-xs sm:text-sm text-slate-600 hover:bg-slate-100 transition flex items-center gap-1.5">
+          <i class="fa-solid fa-file-contract"></i>
+          <span>บันทึกข้อความ & อนุมัติแผน</span>
+        </button>
+
+        <button id="tab-btn-storage" onclick="switchTab('storage')" class="px-3.5 py-2 rounded-xl font-medium text-xs sm:text-sm text-slate-600 hover:bg-slate-100 transition flex items-center gap-1.5">
+          <i class="fa-solid fa-folder-tree"></i>
+          <span>พื้นที่เก็บไฟล์ทั้งหมด</span>
+        </button>
+
+        <button id="tab-btn-manual" onclick="switchTab('manual')" class="px-3.5 py-2 rounded-xl font-medium text-xs sm:text-sm text-slate-600 hover:bg-slate-100 transition flex items-center gap-1.5">
+          <i class="fa-solid fa-book-open"></i>
+          <span>คู่มือการใช้งาน</span>
+        </button>
+
+        <button id="tab-btn-settings" onclick="switchTab('settings')" class="px-3.5 py-2 rounded-xl font-medium text-xs sm:text-sm text-slate-600 hover:bg-slate-100 transition flex items-center gap-1.5">
+          <i class="fa-solid fa-database"></i>
+          <span>ฐานข้อมูลผู้ดูแลระบบ</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- เนื้อหาหลัก -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6">
+
+    <!-- ================================================================== -->
+    <!-- TAB 1: หน้าแรกการเข้าใช้งานของครูผู้สอนและผู้บริหาร (Home Portal) -->
+    <!-- ================================================================== -->
+    <section id="view-home" class="space-y-6 animate-fade-in">
+      <!-- แบนเนอร์ต้อนรับ -->
+      <div class="bg-gradient-to-r from-indigo-700 via-indigo-600 to-blue-600 rounded-3xl p-6 sm:p-8 text-white shadow-lg flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+        <div class="space-y-2">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 text-xs font-semibold backdrop-blur-sm">
+            <i class="fa-solid fa-circle-check text-emerald-300"></i>
+            <span>ปีการศึกษา ๒๕๖๙ • โรงเรียนวัดราษฎร์บำรุง อำเภอหนองแค จังหวัดสระบุรี</span>
+          </div>
+          <h2 class="font-heading font-bold text-2xl sm:text-3xl leading-tight">
+            ระบบลงชื่อเข้าใช้และส่งแผนการจัดการเรียนรู้ออนไลน์
+          </h2>
+          <p class="text-sm text-indigo-100 max-w-2xl">
+            เลือกลงชื่อเข้าใช้ตามบทบาทผู้ใช้งาน (ครูผู้สอน, หัวหน้าฝ่ายวิชาการ, รองผู้อำนวยการ, ผู้อำนวยการโรงเรียน)
+            สามารถอัปโหลดไฟล์แผนการสอนเก็บไว้ในพื้นที่เก็บไฟล์กลาง และเปิดดูเอกสาร PDF/รูปภาพ บนหน้าเว็บได้ทันที
+          </p>
+        </div>
+
+        <div class="flex flex-wrap gap-2.5 shrink-0">
+          <button
+            onclick="openLoginModal()"
+            class="px-4 sm:px-5 py-3 rounded-2xl bg-white text-indigo-700 hover:bg-indigo-50 font-heading font-bold text-xs sm:text-sm shadow-md transition flex items-center gap-2"
+          >
+            <i class="fa-solid fa-right-to-bracket"></i> ลงชื่อเข้าใช้งานระบบ
+          </button>
+          <button
+            onclick="openMultiDeviceModal()"
+            class="px-4 sm:px-5 py-3 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-heading font-bold text-xs sm:text-sm shadow-md transition flex items-center gap-2"
+          >
+            <i class="fa-solid fa-qrcode"></i> สแกน QR เข้าใช้จากมือถือ/แท็บเล็ต
+          </button>
+          <button
+            onclick="switchTab('storage')"
+            class="px-4 sm:px-5 py-3 rounded-2xl bg-indigo-800/60 hover:bg-indigo-800 text-white border border-white/20 font-heading font-semibold text-xs sm:text-sm transition flex items-center gap-2"
+          >
+            <i class="fa-solid fa-folder-open"></i> เปิดพื้นที่เก็บไฟล์ทั้งหมด
+          </button>
+        </div>
+      </div>
+
+      <!-- สถิติสรุปภาพรวมโรงเรียนวัดราษฎร์บำรุง -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm flex items-center justify-between">
+          <div>
+            <p class="text-xs text-slate-500">ผู้บริหารและคณะครูทั้งหมด</p>
+            <p id="homeStatPersonnel" class="font-heading text-2xl font-bold text-slate-900 mt-1">16 ท่าน</p>
+          </div>
+          <div class="w-11 h-11 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-lg">
+            <i class="fa-solid fa-users"></i>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm flex items-center justify-between">
+          <div>
+            <p class="text-xs text-slate-500">ครูที่ส่งแผนการสอนแล้ว</p>
+            <p id="homeStatSubmittedTeachers" class="font-heading text-2xl font-bold text-sky-600 mt-1">0 / 14 ท่าน</p>
+          </div>
+          <div class="w-11 h-11 rounded-2xl bg-sky-50 text-sky-600 flex items-center justify-center text-lg">
+            <i class="fa-solid fa-chalkboard-user"></i>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm flex items-center justify-between">
+          <div>
+            <p class="text-xs text-slate-500">บันทึกข้อความขอใช้แผน</p>
+            <p id="homeStatMemos" class="font-heading text-2xl font-bold text-amber-600 mt-1">0 ฉบับ</p>
+          </div>
+          <div class="w-11 h-11 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center text-lg">
+            <i class="fa-solid fa-file-invoice"></i>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm flex items-center justify-between cursor-pointer" onclick="switchTab('storage')">
+          <div>
+            <p class="text-xs text-slate-500">ไฟล์ในคลังเก็บไฟล์ทั้งหมด</p>
+            <p id="homeStatApproved" class="font-heading text-2xl font-bold text-emerald-600 mt-1">0 ไฟล์</p>
+          </div>
+          <div class="w-11 h-11 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-lg">
+            <i class="fa-solid fa-folder-tree"></i>
+          </div>
+        </div>
+      </div>
+
+      <!-- ส่วนลงชื่อเข้าใช้สำหรับผู้พิจารณาอนุมัติ 3 ลำดับ -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">ลงชื่อเข้าใช้สำหรับฝ่ายวิชาการและผู้บริหารสถานศึกษา</span>
+            <h3 class="font-heading font-bold text-base text-slate-900">
+              เข้าสู่ระบบตามบทบาทเพื่อตรวจเอกสารแผนการสอนและลงนามอนุมัติ (๓ ขั้นตอน)
+            </h3>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="p-4 rounded-2xl bg-emerald-50/60 border border-emerald-200 flex flex-col justify-between">
+            <div>
+              <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-600 text-white">บทบาทที่ ๑: ฝ่ายวิชาการ</span>
+              <h4 class="font-heading font-bold text-base text-slate-900 mt-2">นางสาวเบ็ญจวรรณ สิงห์กุล</h4>
+              <p class="text-xs text-slate-600">หัวหน้าฝ่ายงานบริหารวิชาการ</p>
+              <p class="text-xs text-slate-500 mt-1">เปิดดูเอกสารแผนการสอนแต่ละรายวิชา และลงนามพิจารณาอนุมัติขั้นที่ ๑</p>
+            </div>
+            <button
+              onclick="loginAndOpenMemoList('P08')"
+              class="mt-4 w-full py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition"
+            >
+              <i class="fa-solid fa-key mr-1"></i>ลงชื่อเข้าใช้ (ฝ่ายวิชาการ) →
+            </button>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-sky-50/60 border border-sky-200 flex flex-col justify-between">
+            <div>
+              <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-sky-600 text-white">บทบาทที่ ๒: รองผู้อำนวยการ</span>
+              <h4 class="font-heading font-bold text-base text-slate-900 mt-2">นายชยพล วัฒนชัย</h4>
+              <p class="text-xs text-slate-600">รองผู้อำนวยการโรงเรียนวัดราษฎร์บำรุง</p>
+              <p class="text-xs text-slate-500 mt-1">เปิดดูเอกสารแผนการสอน และลงนามพิจารณาอนุมัติขั้นที่ ๒</p>
+            </div>
+            <button
+              onclick="loginAndOpenMemoList('P02')"
+              class="mt-4 w-full py-2 px-3 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold transition"
+            >
+              <i class="fa-solid fa-key mr-1"></i>ลงชื่อเข้าใช้ (รองผู้อำนวยการ) →
+            </button>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-purple-50/60 border border-purple-200 flex flex-col justify-between">
+            <div>
+              <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-purple-600 text-white">บทบาทที่ ๓: ผู้อำนวยการโรงเรียน</span>
+              <h4 class="font-heading font-bold text-base text-slate-900 mt-2">นายอำนาจ สุคตะ</h4>
+              <p class="text-xs text-slate-600">ผู้อำนวยการโรงเรียนวัดราษฎร์บำรุง</p>
+              <p class="text-xs text-slate-500 mt-1">ลงความคิดเห็นผู้อำนวยการสถานศึกษา เห็นชอบอนุมัติให้ใช้แผนการสอน</p>
+            </div>
+            <button
+              onclick="loginAndOpenMemoList('P01')"
+              class="mt-4 w-full py-2 px-3 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-semibold transition"
+            >
+              <i class="fa-solid fa-key mr-1"></i>ลงชื่อเข้าใช้ (ผู้อำนวยการ) →
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- รายชื่อคณะครูและบุคลากรทั้งโรงเรียน 16 ท่าน -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
+          <div>
+            <h3 class="font-heading font-bold text-lg text-slate-900">
+              ลงชื่อเข้าใช้งานสำหรับครูผู้สอนและบุคลากร (ครบทั้ง ๑๖ ท่าน)
+            </h3>
+            <p class="text-xs text-slate-500">
+              คลิกปุ่ม "ลงชื่อเข้าส่งแผน" ที่การ์ดชื่อของท่าน (รหัสผ่านเริ่มต้น: <code>1234</code>)
+            </p>
+          </div>
+
+          <div class="relative">
+            <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-2.5 text-slate-400 text-xs"></i>
+            <input
+              type="text"
+              placeholder="ค้นหาชื่อครู หรือลำดับที่..."
+              oninput="teacherSearchQuery = this.value; renderHomePortal();"
+              class="pl-9 pr-4 py-2 rounded-xl border border-slate-300 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500 w-full sm:w-64"
+            />
+          </div>
+        </div>
+
+        <div id="homeTeacherCardsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
+      </div>
+    </section>
+
+    <!-- ================================================================== -->
+    <!-- TAB 2: รายการส่งแผน + บันทึกข้อความขออนุมัติใช้แผน & ปุ่มกดอนุมัติ 3 ระดับ -->
+    <!-- ================================================================== -->
+    <section id="view-list" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-6 animate-fade-in">
+      <div class="lg:col-span-5 space-y-4">
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 flex items-center justify-between">
+          <div>
+            <h2 class="font-heading font-bold text-base text-slate-800">รายการบันทึกข้อความขอใช้แผน</h2>
+            <p class="text-xs text-slate-500">คลิกปุ่ม "ดูเอกสาร" เพื่อเปิดอ่านไฟล์แผน หรือคลิกรายการเพื่อกดอนุมัติ</p>
+          </div>
+          <button
+            onclick="switchTab('create')"
+            class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold shadow-sm transition"
+          >
+            + ส่งแผนใหม่
+          </button>
+        </div>
+
+        <div id="submissionsListContainer" class="space-y-3"></div>
+      </div>
+
+      <div class="lg:col-span-7 space-y-4">
+        <div id="approvalActionPanel"></div>
+
+        <div class="overflow-x-auto pb-8">
+          <div id="print-memo-area" class="official-memo-paper"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================== -->
+    <!-- TAB 3: หน้าอัปโหลดไฟล์แผนแต่ละรายวิชา และสร้างบันทึกข้อความขอใช้แผน -->
+    <!-- ================================================================== -->
+    <section id="view-create" class="hidden max-w-4xl mx-auto animate-fade-in">
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="p-5 bg-indigo-600 text-white flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="font-heading font-bold text-lg">
+              อัปโหลดไฟล์แผนการสอนแต่ละรายวิชา และสร้างบันทึกข้อความขออนุมัติใช้แผน
+            </h2>
+            <p class="text-xs text-indigo-100 mt-0.5">
+              ไฟล์ที่อัปโหลดจะถูกจัดเก็บไว้ในพื้นที่เก็บไฟล์กลางของโรงเรียน และสามารถคลิกเปิดดูเอกสารได้ทันที
+            </p>
+          </div>
+          <button
+            type="button"
+            onclick="switchTab('home')"
+            class="px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-medium"
+          >
+            ← กลับหน้าแรกรายชื่อครู
+          </button>
+        </div>
+
+        <form onsubmit="submitNewMemoForm(event)" class="p-6 space-y-6">
+          <div class="bg-indigo-50/60 border border-indigo-200 rounded-2xl p-4">
+            <label class="block text-xs font-bold text-indigo-900 mb-1.5">
+              <i class="fa-solid fa-user-check mr-1"></i>ชื่อครูผู้สอนที่ลงชื่อเข้าใช้ส่งแผนการสอน
+            </label>
+            <select
+              id="memoTeacherSelect"
+              onchange="onTeacherSelectInForm(this.value)"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-indigo-300 text-sm bg-white font-medium focus:ring-2 focus:ring-indigo-500 focus:outline-none"
+            ></select>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-4 gap-4">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">ที่ (เลขบันทึกข้อความ)</label>
+              <input type="text" id="memoDocNumber" value="๑๔/๒๕๖๙" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">วันที่</label>
+              <input type="text" id="memoDateDay" value="๑๒" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">เดือน</label>
+              <input type="text" id="memoDateMonth" value="พฤศจิกายน" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">พ.ศ.</label>
+              <input type="text" id="memoDateYear" value="๒๕๖๙" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">ชื่อ-นามสกุล ครูผู้สอน *</label>
+              <input type="text" id="memoTeacherName" value="นางสาวเบ็ญจวรรณ สิงห์กุล" required class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">ตำแหน่ง *</label>
+              <input type="text" id="memoTeacherPosition" value="ครู" required class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">กลุ่มสาระการเรียนรู้ *</label>
+              <input type="text" id="memoDepartment" value="ภาษาไทย" required class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">ภาคเรียนที่</label>
+              <input type="text" id="memoSemester" value="๒" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">ปีการศึกษา</label>
+              <input type="text" id="memoAcademicYear" value="๒๕๖๙" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm" />
+            </div>
+          </div>
+
+          <div class="space-y-3">
+            <div class="flex items-center justify-between border-b border-slate-200 pb-2">
+              <h3 class="font-heading font-bold text-base text-slate-800">
+                รายวิชาที่ได้รับมอบหมายให้สอน และไฟล์แผนการจัดการเรียนรู้
+              </h3>
+              <button
+                type="button"
+                onclick="addDraftSubject()"
+                class="px-3.5 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold transition"
+              >
+                + เพิ่มรายวิชา
+              </button>
+            </div>
+
+            <div id="draftSubjectsContainer" class="space-y-4"></div>
+          </div>
+
+          <div class="flex items-center justify-end gap-3 pt-4 border-t border-slate-200">
+            <button
+              type="button"
+              onclick="switchTab('home')"
+              class="px-5 py-2.5 rounded-xl border border-slate-300 text-sm font-medium text-slate-700 hover:bg-slate-50"
+            >
+              ยกเลิก
+            </button>
+            <button
+              type="submit"
+              class="px-6 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-md transition"
+            >
+              <i class="fa-solid fa-paper-plane mr-1.5"></i>บันทึกและสร้างบันทึกข้อความขออนุมัติใช้แผน
+            </button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- ================================================================== -->
+    <!-- TAB 4: พื้นที่เก็บไฟล์แผนการสอนทั้งหมด (File Storage Repository) -->
+    <!-- ================================================================== -->
+    <section id="view-storage" class="hidden space-y-6 animate-fade-in">
+      <div class="bg-white rounded-3xl border border-slate-200 p-6 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div>
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 text-xs font-semibold">
+            <i class="fa-solid fa-hard-drive"></i>
+            <span>โฟลเดอร์จัดเก็บไฟล์กลาง: <code>d:\ปี69\แผน\lesson-plan-system\uploads\</code></span>
+          </div>
+          <h2 class="font-heading font-bold text-xl text-slate-900 mt-2">
+            พื้นที่เก็บไฟล์แผนการจัดการเรียนรู้ทั้งหมดของโรงเรียน (<span id="storageTotalCount">0 ไฟล์</span>)
+          </h2>
+          <p class="text-xs sm:text-sm text-slate-500 mt-0.5">
+            สามารถคลิกปุ่ม <strong>"เปิดดูเอกสาร"</strong> เพื่ออ่านไฟล์แผนการสอน (PDF / รูปภาพ) บนหน้าเว็บได้ทันที หรือดาวน์โหลดไฟล์เก็บไว้ในเครื่อง
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-3 shrink-0">
+          <div class="relative">
+            <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-2.5 text-slate-400 text-xs"></i>
+            <input
+              type="text"
+              placeholder="ค้นหาชื่อไฟล์, วิชา, ชื่อครู..."
+              oninput="storageSearchQuery = this.value; renderFileStorageView();"
+              class="pl-9 pr-4 py-2 rounded-xl border border-slate-300 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500 w-56"
+            />
+          </div>
+
+          <label class="cursor-pointer px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold shadow-sm transition flex items-center gap-2">
+            <i class="fa-solid fa-cloud-arrow-up"></i>
+            <span>+ อัปโหลดไฟล์เข้าคลังเก็บไฟล์</span>
+            <input type="file" multiple onchange="handleDirectStorageUpload(this)" class="hidden" />
+          </label>
+        </div>
+      </div>
+
+      <div id="storageFilesGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    </section>
+
+    <!-- ================================================================== -->
+    <!-- TAB 5: คู่มือการใช้งานระบบ -->
+    <!-- ================================================================== -->
+    <section id="view-manual" class="hidden max-w-4xl mx-auto space-y-6 animate-fade-in">
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="p-6 bg-slate-900 text-white">
+          <span class="px-2.5 py-1 rounded-full bg-indigo-500/30 text-indigo-200 text-xs font-semibold">
+            เอกสารคู่มือการใช้งานอย่างเป็นทางการ
+          </span>
+          <h2 class="font-heading font-bold text-xl sm:text-2xl mt-2">
+            คู่มือการใช้งานระบบส่งแผนการจัดการเรียนรู้และขออนุมัติใช้แผน
+          </h2>
+          <p class="text-xs sm:text-sm text-slate-300 mt-1">
+            โรงเรียนวัดราษฎร์บำรุง อำเภอหนองแค จังหวัดสระบุรี (สำนักงานเขตพื้นที่การศึกษาประถมศึกษาสระบุรี เขต ๒)
+          </p>
+        </div>
+
+        <div class="p-6 space-y-6 text-sm leading-relaxed text-slate-700">
+          <div class="p-5 rounded-2xl bg-indigo-50/60 border border-indigo-200 space-y-3">
+            <h3 class="font-heading font-bold text-base text-indigo-900 flex items-center gap-2">
+              <span class="w-7 h-7 rounded-full bg-indigo-600 text-white text-xs flex items-center justify-center font-bold">๑</span>
+              การลงชื่อเข้าใช้และส่งแผนการสอน (สำหรับครูผู้สอนทั้ง ๑๔ ท่าน)
+            </h3>
+            <ol class="list-decimal list-inside space-y-2 pl-2 text-slate-700">
+              <li>
+                คลิกปุ่ม <strong>"ลงชื่อเข้าส่งแผน"</strong> ตรงการ์ดชื่อของท่านในหน้าแรก แล้วกรอกรหัสผ่าน (รหัสเริ่มต้นคือ <code>1234</code>)
+              </li>
+              <li>
+                เพิ่มรายวิชาที่สอนและคลิก <strong>"เลือกอัปโหลดไฟล์แผนการสอน"</strong> ไฟล์จะถูกบันทึกเข้าสู่ <strong>พื้นที่เก็บไฟล์ทั้งหมด</strong> ของโรงเรียนโดยอัตโนมัติ
+              </li>
+              <li>
+                คลิกปุ่ม <strong>"บันทึกและสร้างบันทึกข้อความขออนุมัติใช้แผน"</strong> ระบบจะจัดทำใบ
+                <strong>บันทึกข้อความราชการ (พร้อมตราครุฑ)</strong> เสนอต่อฝ่ายวิชาการทันที
+              </li>
+            </ol>
+          </div>
+
+          <div class="p-5 rounded-2xl bg-emerald-50/60 border border-emerald-200 space-y-3">
+            <h3 class="font-heading font-bold text-base text-emerald-900 flex items-center gap-2">
+              <span class="w-7 h-7 rounded-full bg-emerald-600 text-white text-xs flex items-center justify-center font-bold">๒</span>
+              การเปิดดูเอกสารแผนการสอนและการลงนามอนุมัติตามบทบาท (๓ ลำดับขั้น)
+            </h3>
+            <p class="text-xs text-slate-600">
+              ผู้บริหารและหัวหน้าฝ่ายวิชาการสามารถคลิกปุ่ม <strong>"ดูเอกสาร"</strong> เพื่อเปิดอ่านไฟล์ PDF หรือรูปภาพแผนการสอนบนหน้าจอได้ทันที และลงชื่อเข้าใช้ตามบทบาทเพื่อกดอนุมัติ:
+            </p>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-1">
+              <div class="bg-white p-4 rounded-xl border border-emerald-200">
+                <div class="font-bold text-emerald-800 text-xs mb-1">ขั้นที่ ๑: หัวหน้าฝ่ายงานบริหารวิชาการ</div>
+                <div class="font-semibold text-slate-900 text-sm">นางสาวเบ็ญจวรรณ สิงห์กุล</div>
+                <p class="text-xs text-slate-600 mt-1">ลงชื่อเข้าใช้ในบทบาทฝ่ายวิชาการ แล้วกดปุ่ม <strong>"☑ อนุมัติ"</strong> ในช่องที่ ๑</p>
+              </div>
+
+              <div class="bg-white p-4 rounded-xl border border-sky-200">
+                <div class="font-bold text-sky-800 text-xs mb-1">ขั้นที่ ๒: รองผู้อำนวยการโรงเรียน</div>
+                <div class="font-semibold text-slate-900 text-sm">นายชยพล วัฒนชัย</div>
+                <p class="text-xs text-slate-600 mt-1">ลงชื่อเข้าใช้ในบทบาทรองผู้อำนวยการ แล้วกดปุ่ม <strong>"☑ อนุมัติ"</strong> ในช่องที่ ๒</p>
+              </div>
+
+              <div class="bg-white p-4 rounded-xl border border-purple-200">
+                <div class="font-bold text-purple-800 text-xs mb-1">ขั้นที่ ๓: ผู้อำนวยการโรงเรียน</div>
+                <div class="font-semibold text-slate-900 text-sm">นายอำนาจ สุคตะ</div>
+                <p class="text-xs text-slate-600 mt-1">ลงชื่อเข้าใช้ในบทบาทผู้อำนวยการ แล้วกดปุ่ม <strong>"☑ เห็นชอบให้ใช้แผนได้"</strong> ในช่องที่ ๓</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================== -->
+    <!-- TAB 6: ศูนย์จัดการฐานข้อมูลสำหรับผู้ดูแลระบบ (Admin Database Center) -->
+    <!-- ================================================================== -->
+    <section id="view-settings" class="hidden space-y-6 animate-fade-in">
+      <div class="bg-slate-900 rounded-3xl p-6 text-white shadow-lg flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+        <div class="space-y-1.5">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 text-xs font-semibold">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            <span>สร้างฐานข้อมูล Google Sheets & พื้นที่เก็บไฟล์เรียบร้อยแล้ว</span>
+          </div>
+          <h2 class="font-heading font-bold text-xl sm:text-2xl">
+            ระบบจัดการฐานข้อมูลสำหรับผู้ดูแลระบบ (Admin Database)
+          </h2>
+          <p class="text-xs sm:text-sm text-slate-300">
+            ประกอบด้วย ๕ ตารางมาตรฐาน: <code>Memos</code>, <code>Personnel</code> (๑๖ ท่าน), <code>Subjects/Files</code>, <code>Settings</code>, และ <code>Logs</code>
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+          <a
+            href="https://docs.google.com/spreadsheets/d/1-teDXwD_b9Dij_Iw5pIqMwy2ta0GFqiCowLIw8jtrrg/edit"
+            target="_blank"
+            class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shadow-sm transition flex items-center gap-2"
+          >
+            <i class="fa-solid fa-table"></i> เปิดฐานข้อมูลบน Google Sheets
+          </a>
+          <a
+            href="database/ฐานข้อมูลระบบส่งแผนการสอน_โรงเรียนวัดราษฎร์บำรุง_2569.xlsx"
+            download
+            class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold shadow-sm transition flex items-center gap-2"
+          >
+            <i class="fa-solid fa-file-excel"></i> ดาวน์โหลดไฟล์ฐานข้อมูล (.xlsx)
+          </a>
+          <button
+            type="button"
+            onclick="exportDatabaseCsvSummary()"
+            class="px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-semibold transition"
+          >
+            ส่งออกรายงาน CSV
+          </button>
+          <button
+            type="button"
+            onclick="exportDatabaseJsonBackup()"
+            class="px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-semibold transition"
+          >
+            สำรองข้อมูล (.json)
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 flex items-center justify-between">
+          <div>
+            <p class="text-xs text-slate-500">ตาราง <code>Memos</code> (บันทึกข้อความ)</p>
+            <p id="dbCountMemos" class="font-heading text-2xl font-bold text-indigo-600 mt-1">0</p>
+          </div>
+          <i class="fa-solid fa-file-contract text-2xl text-indigo-200"></i>
+        </div>
+
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 flex items-center justify-between">
+          <div>
+            <p class="text-xs text-slate-500">ตาราง <code>Personnel</code> (บุคลากร)</p>
+            <p id="dbCountPersonnel" class="font-heading text-2xl font-bold text-emerald-600 mt-1">16</p>
+          </div>
+          <i class="fa-solid fa-users text-2xl text-emerald-200"></i>
+        </div>
+
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 flex items-center justify-between">
+          <div>
+            <p class="text-xs text-slate-500">ตาราง <code>Storage Files</code> (ไฟล์แผน)</p>
+            <p id="dbCountFiles" class="font-heading text-2xl font-bold text-sky-600 mt-1">0</p>
+          </div>
+          <i class="fa-solid fa-folder-open text-2xl text-sky-200"></i>
+        </div>
+
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 flex items-center justify-between">
+          <div>
+            <p class="text-xs text-slate-500">ตาราง <code>Logs</code> (ประวัติระบบ)</p>
+            <p id="dbCountLogs" class="font-heading text-2xl font-bold text-amber-600 mt-1">1</p>
+          </div>
+          <i class="fa-solid fa-clock-rotate-left text-2xl text-amber-200"></i>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="p-4 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="admin-db-btn-memos" onclick="switchAdminDbSubTab('memos')" class="px-4 py-2 rounded-xl text-xs font-bold bg-indigo-600 text-white shadow-sm transition">
+              ๑. ตาราง Memos (บันทึกข้อความ)
+            </button>
+            <button id="admin-db-btn-personnel" onclick="switchAdminDbSubTab('personnel')" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">
+              ๒. ตาราง Personnel (ครูทั้ง ๑๖ ท่าน)
+            </button>
+            <button id="admin-db-btn-subjects" onclick="switchAdminDbSubTab('subjects')" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">
+              ๓. ตาราง Files (คลังไฟล์แผนทั้งหมด)
+            </button>
+            <button id="admin-db-btn-settings" onclick="switchAdminDbSubTab('settings')" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">
+              ๔. ตาราง Settings (ตั้งค่าผู้ลงนาม)
+            </button>
+            <button id="admin-db-btn-logs" onclick="switchAdminDbSubTab('logs')" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">
+              ๕. ตาราง Logs (ประวัติการทำงาน)
+            </button>
+          </div>
+
+          <button
+            type="button"
+            onclick="DataStore.resetDemoData(); renderAll(); showToast('รีเซ็ตฐานข้อมูลเริ่มต้นเรียบร้อยแล้ว', 'success');"
+            class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold"
+          >
+            รีเซ็ตค่าเริ่มต้น
+          </button>
+        </div>
+
+        <div id="admin-db-panel-memos" class="p-5 overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-50 border-b border-slate-200 text-xs text-slate-600">
+                <th class="py-2.5 px-3">รหัสอ้างอิง (id)</th>
+                <th class="py-2.5 px-3">เลขที่บันทึกฯ</th>
+                <th class="py-2.5 px-3">วันที่</th>
+                <th class="py-2.5 px-3">ชื่อครูผู้สอน</th>
+                <th class="py-2.5 px-3">รายวิชาที่ขออนุมัติ</th>
+                <th class="py-2.5 px-3">สถานะการอนุมัติ</th>
+                <th class="py-2.5 px-3 text-right">จัดการ</th>
+              </tr>
+            </thead>
+            <tbody id="adminDbMemosBody"></tbody>
+          </table>
+        </div>
+
+        <div id="admin-db-panel-personnel" class="hidden p-5 space-y-4">
+          <form onsubmit="handleAddPersonnel(event)" class="flex flex-wrap gap-2 bg-slate-50 p-3 rounded-xl border border-slate-200">
+            <input
+              type="text"
+              id="newPersonName"
+              required
+              placeholder="เพิ่มชื่อ-นามสกุลครู/บุคลากรใหม่..."
+              class="flex-1 px-3.5 py-2 rounded-xl border border-slate-300 text-xs bg-white"
+            />
+            <input
+              type="text"
+              id="newPersonPosition"
+              value="ครู"
+              placeholder="ตำแหน่ง"
+              class="w-40 px-3.5 py-2 rounded-xl border border-slate-300 text-xs bg-white"
+            />
+            <button type="submit" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-semibold">
+              + เพิ่มลงตาราง Personnel
+            </button>
+          </form>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="bg-slate-50 border-b border-slate-200 text-slate-600">
+                  <th class="py-2.5 px-3 text-center w-14">ลำดับ</th>
+                  <th class="py-2.5 px-3">รหัส / PIN</th>
+                  <th class="py-2.5 px-3">ชื่อ-สกุล</th>
+                  <th class="py-2.5 px-3">ตำแหน่ง</th>
+                  <th class="py-2.5 px-3">บทบาทในระบบ</th>
+                  <th class="py-2.5 px-3">สถานะการส่งแผน</th>
+                  <th class="py-2.5 px-3 text-right">จัดการ</th>
+                </tr>
+              </thead>
+              <tbody id="settingsPersonnelTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div id="admin-db-panel-subjects" class="hidden p-5 overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-50 border-b border-slate-200 text-xs text-slate-600">
+                <th class="py-2.5 px-3">รหัสไฟล์</th>
+                <th class="py-2.5 px-3">รายวิชา / คำอธิบาย</th>
+                <th class="py-2.5 px-3">ครูผู้อัปโหลด</th>
+                <th class="py-2.5 px-3">ชื่อไฟล์เอกสาร</th>
+                <th class="py-2.5 px-3">ขนาดไฟล์</th>
+                <th class="py-2.5 px-3">วันที่อัปโหลด</th>
+                <th class="py-2.5 px-3 text-right">จัดการไฟล์</th>
+              </tr>
+            </thead>
+            <tbody id="adminDbFilesBody"></tbody>
+          </table>
+        </div>
+
+        <div id="admin-db-panel-settings" class="hidden p-5 max-w-2xl">
+          <form onsubmit="saveSettingsForm(event)" class="space-y-4">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">ส่วนราชการ (หัวบันทึกข้อความ)</label>
+              <input type="text" id="setSchoolHeader" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm" />
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">๑. หัวหน้าฝ่ายงานบริหารวิชาการ</label>
+                <input type="text" id="setAcademicHeadName" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">๒. รองผู้อำนวยการโรงเรียน</label>
+                <input type="text" id="setDeputyName" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">๓. ผู้อำนวยการโรงเรียน</label>
+                <input type="text" id="setDirectorName" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm" />
+              </div>
+            </div>
+
+            <div class="pt-3 border-t border-slate-200 space-y-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Google Sheets Spreadsheet ID</label>
+                <input
+                  type="text"
+                  readonly
+                  value="1-teDXwD_b9Dij_Iw5pIqMwy2ta0GFqiCowLIw8jtrrg"
+                  class="w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-slate-50 font-mono text-xs text-slate-600"
+                />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Google Apps Script Web App URL</label>
+                <input
+                  type="url"
+                  id="setGasUrl"
+                  placeholder="https://script.google.com/macros/s/.../exec"
+                  class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm"
+                />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Google Drive Folder ID</label>
+                <input
+                  type="text"
+                  id="setDriveFolderId"
+                  placeholder="เว้นว่างเพื่อให้สร้างโฟลเดอร์ใน Google Drive อัตโนมัติได้"
+                  class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm"
+                />
+              </div>
+            </div>
+
+            <div class="flex justify-end pt-2">
+              <button type="submit" class="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold">
+                บันทึกการตั้งค่าลงฐานข้อมูล
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <div id="admin-db-panel-logs" class="hidden p-5 overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-50 border-b border-slate-200 text-xs text-slate-600">
+                <th class="py-2 px-3">วันเวลา</th>
+                <th class="py-2 px-3">ผู้ดำเนินการ</th>
+                <th class="py-2 px-3">คำสั่ง (Action)</th>
+                <th class="py-2 px-3">รายละเอียด</th>
+              </tr>
+            </thead>
+            <tbody id="adminDbLogsBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ================================================================== -->
+  <!-- MODAL 1: หน้าต่างลงชื่อเข้าใช้ตามบทบาทผู้ใช้งาน (Role-Based Login Modal) -->
+  <!-- ================================================================== -->
+  <div
+    id="loginModal"
+    class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4"
+  >
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-4 animate-fade-in">
+      <div class="flex items-start justify-between border-b border-slate-100 pb-3">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-2xl bg-indigo-600 text-white flex items-center justify-center text-lg">
+            <i class="fa-solid fa-user-lock"></i>
+          </div>
+          <div>
+            <h3 class="font-heading font-bold text-base text-slate-900">ลงชื่อเข้าใช้งานระบบ</h3>
+            <p class="text-xs text-slate-500">โรงเรียนวัดราษฎร์บำรุง อำเภอหนองแค จังหวัดสระบุรี</p>
+          </div>
+        </div>
+        <button onclick="closeLoginModal()" class="text-slate-400 hover:text-slate-600">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+
+      <!-- ปุ่มลัดสลับบทบาทด่วน -->
+      <div class="space-y-1.5">
+        <span class="text-[11px] font-semibold text-slate-500">ทางด่วนเลือกบทบาทผู้ใช้งาน:</span>
+        <div class="grid grid-cols-3 gap-1.5 text-xs">
+          <button
+            type="button"
+            onclick="document.getElementById('loginPersonSelect').value='P08'; updateLoginRolePreview('P08');"
+            class="py-1.5 px-2 rounded-xl bg-emerald-50 text-emerald-800 border border-emerald-200 font-semibold hover:bg-emerald-100"
+          >
+            ๑. ฝ่ายวิชาการ
+          </button>
+          <button
+            type="button"
+            onclick="document.getElementById('loginPersonSelect').value='P02'; updateLoginRolePreview('P02');"
+            class="py-1.5 px-2 rounded-xl bg-sky-50 text-sky-800 border border-sky-200 font-semibold hover:bg-sky-100"
+          >
+            ๒. รอง ผอ.
+          </button>
+          <button
+            type="button"
+            onclick="document.getElementById('loginPersonSelect').value='P01'; updateLoginRolePreview('P01');"
+            class="py-1.5 px-2 rounded-xl bg-purple-50 text-purple-800 border border-purple-200 font-semibold hover:bg-purple-100"
+          >
+            ๓. ผอ.โรงเรียน
+          </button>
+        </div>
+      </div>
+
+      <form onsubmit="handleLoginSubmit(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">เลือกชื่อผู้ใช้งานและบทบาท (ทั้ง ๑๖ ท่าน)</label>
+          <select
+            id="loginPersonSelect"
+            onchange="updateLoginRolePreview(this.value)"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm bg-white font-medium focus:ring-2 focus:ring-indigo-500 focus:outline-none"
+          ></select>
+        </div>
+
+        <div id="loginRolePermissionInfo" class="p-3.5 rounded-2xl bg-indigo-50/70 border border-indigo-100 text-sm"></div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">รหัสผ่านเข้าใช้งาน (PIN เริ่มต้น: <code>1234</code>)</label>
+          <input
+            type="password"
+            id="loginPinInput"
+            value="1234"
+            required
+            placeholder="กรอกรหัสผ่าน..."
+            class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm font-mono tracking-widest"
+          />
+        </div>
+
+        <div class="flex items-center justify-end gap-2 pt-2">
+          <button
+            type="button"
+            onclick="closeLoginModal()"
+            class="px-4 py-2 rounded-xl border border-slate-200 text-xs font-medium text-slate-600 hover:bg-slate-50"
+          >
+            ยกเลิก
+          </button>
+          <button
+            type="submit"
+            class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold shadow-md transition"
+          >
+            <i class="fa-solid fa-right-to-bracket mr-1.5"></i>ยืนยันการลงชื่อเข้าใช้
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================================================================== -->
+  <!-- MODAL 2: หน้าต่างเปิดดูเอกสารที่อัปโหลด (Built-in Document Viewer Modal) -->
+  <!-- ================================================================== -->
+  <div
+    id="documentViewerModal"
+    class="hidden fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6"
+  >
+    <div class="bg-white rounded-3xl max-w-5xl w-full max-h-[92vh] flex flex-col shadow-2xl overflow-hidden animate-fade-in">
+      <div class="px-5 py-3.5 bg-slate-900 text-white flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5 truncate">
+          <i class="fa-regular fa-file-pdf text-rose-400 text-lg"></i>
+          <span id="docViewerTitle" class="font-heading font-semibold text-sm truncate">ดูเอกสารแผนการสอน</span>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <a
+            id="docViewerNewTabBtn"
+            href="#"
+            target="_blank"
+            class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium transition"
+          >
+            <i class="fa-solid fa-up-right-from-square mr-1"></i>เปิดในแท็บใหม่
+          </a>
+          <a
+            id="docViewerDownloadBtn"
+            href="#"
+            download
+            class="px-3.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold transition"
+          >
+            <i class="fa-solid fa-download mr-1"></i>ดาวน์โหลดไฟล์
+          </a>
+          <button
+            onclick="closeDocumentViewer()"
+            class="px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-semibold"
+          >
+            ปิดหน้าต่าง
+          </button>
+        </div>
+      </div>
+
+      <div id="docViewerBody" class="p-4 bg-slate-100 flex-1 overflow-y-auto"></div>
+    </div>
+  </div>
+
+  <!-- ================================================================== -->
+  <!-- MODAL 2.5: หน้าต่างแก้ไขข้อมูลไฟล์ / เปลี่ยนไฟล์ใหม่ (Edit File Modal) -->
+  <!-- ================================================================== -->
+  <div
+    id="editFileModal"
+    class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4"
+  >
+    <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl space-y-4 animate-fade-in">
+      <div class="flex items-start justify-between border-b border-slate-100 pb-3">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-2xl bg-amber-500 text-white flex items-center justify-center text-lg">
+            <i class="fa-solid fa-pen-to-square"></i>
+          </div>
+          <div>
+            <h3 class="font-heading font-bold text-base text-slate-900">แก้ไขข้อมูลไฟล์ / อัปโหลดไฟล์ใหม่แทนที่</h3>
+            <p class="text-xs text-slate-500">ปรับปรุงชื่อไฟล์ รายวิชา หรือเลือกไฟล์ใหม่มาแทนที่ไฟล์เดิม</p>
+          </div>
+        </div>
+        <button onclick="closeEditFileModal()" class="text-slate-400 hover:text-slate-600">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+
+      <form onsubmit="handleEditFileSubmit(event)" class="space-y-4">
+        <input type="hidden" id="editFileIdInput" />
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">ชื่อไฟล์เอกสาร *</label>
+          <input
+            type="text"
+            id="editFileNameInput"
+            required
+            class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none"
+          />
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">รายวิชา / คำอธิบายไฟล์ *</label>
+          <input
+            type="text"
+            id="editFileSubjectInput"
+            required
+            class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none"
+          />
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">ชื่อครูผู้อัปโหลด</label>
+          <input
+            type="text"
+            id="editFileOwnerInput"
+            class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none"
+          />
+        </div>
+
+        <div class="p-3.5 rounded-2xl bg-slate-50 border border-dashed border-indigo-300 space-y-2">
+          <label class="block text-xs font-semibold text-indigo-800">
+            <i class="fa-solid fa-cloud-arrow-up mr-1"></i>อัปโหลดไฟล์ใหม่มาแทนที่ไฟล์เดิม (ไม่บังคับ)
+          </label>
+          <input
+            type="file"
+            id="editFileReplaceInput"
+            class="block w-full text-xs text-slate-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-indigo-100 file:text-indigo-700 hover:file:bg-indigo-200 cursor-pointer"
+          />
+          <p class="text-[11px] text-slate-400">หากไม่เลือกไฟล์ใหม่ ระบบจะบันทึกเฉพาะชื่อไฟล์และข้อมูลที่แก้ไข</p>
+        </div>
+
+        <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
+          <button
+            type="button"
+            onclick="closeEditFileModal()"
+            class="px-4 py-2 rounded-xl border border-slate-200 text-xs font-medium text-slate-600 hover:bg-slate-50"
+          >
+            ยกเลิก
+          </button>
+          <button
+            type="submit"
+            class="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold shadow-sm transition flex items-center gap-1.5"
+          >
+            <i class="fa-solid fa-floppy-disk"></i> บันทึกการแก้ไขไฟล์
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================================================================== -->
+  <!-- MODAL 3: หน้าต่างเข้าใช้งานจากทุกอุปกรณ์ (Multi-Device QR Code & PWA Modal) -->
+  <!-- ================================================================== -->
+  <div
+    id="multiDeviceModal"
+    class="hidden fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6 overflow-y-auto"
+  >
+    <div class="bg-white rounded-3xl max-w-3xl w-full p-5 sm:p-7 shadow-2xl space-y-5 animate-fade-in my-auto">
+      <div class="flex items-start justify-between border-b border-slate-100 pb-4">
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-2xl bg-emerald-600 text-white flex items-center justify-center text-xl shadow-sm">
+            <i class="fa-solid fa-mobile-screen-button"></i>
+          </div>
+          <div>
+            <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-bold">
+              Multi-Device Web App • PWA Ready
+            </span>
+            <h3 class="font-heading font-bold text-base sm:text-lg text-slate-900 mt-0.5">
+              เข้าใช้งานระบบส่งแผนการสอนได้จากทุกอุปกรณ์ (มือถือ • แท็บเล็ต • คอมพิวเตอร์)
+            </h3>
+          </div>
+        </div>
+        <button onclick="closeMultiDeviceModal()" class="text-slate-400 hover:text-slate-600 p-1">
+          <i class="fa-solid fa-xmark text-xl"></i>
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <!-- กล่องที่ 1: ลิงก์ออนไลน์ Cloud HTTPS (เข้าได้ทุกที่ผ่าน 4G/5G/Wi-Fi) -->
+        <div class="p-4 rounded-2xl bg-indigo-50/70 border border-indigo-200 flex flex-col justify-between space-y-3">
+          <div class="space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="px-2.5 py-0.5 rounded-full bg-indigo-600 text-white text-xs font-bold">
+                ๑. ลิงก์ออนไลน์ (Cloud HTTPS)
+              </span>
+              <span class="text-[11px] text-indigo-700 font-semibold">
+                <i class="fa-solid fa-globe mr-1"></i>ใช้ได้ทุกเครือข่าย (4G/5G/Wi-Fi)
+              </span>
+            </div>
+            <p class="text-xs text-slate-600">
+              สแกน QR Code ด้วยกล้องโทรศัพท์มือถือ / LINE / iPad หรือคลิกลิงก์เพื่อเข้าใช้งานจากที่บ้านหรือที่โรงเรียนได้ทันที
+            </p>
+            <div class="bg-white p-3 rounded-2xl border border-indigo-100 flex items-center justify-center">
+              <div id="cloudQrCodeContainer" class="p-2 bg-white rounded-xl"></div>
+            </div>
+            <div class="bg-white px-3 py-2 rounded-xl border border-indigo-200 flex items-center justify-between gap-2">
+              <input
+                type="text"
+                id="cloudWebAppUrlInput"
+                readonly
+                value="https://wat-ratbamrung-lesson-plan.netlify.app"
+                class="w-full text-xs font-mono text-indigo-900 bg-transparent focus:outline-none"
+              />
+              <button
+                type="button"
+                onclick="copyUrlText('cloudWebAppUrlInput', 'คัดลอกลิงก์เว็บแอปออนไลน์แล้ว!')"
+                class="px-2.5 py-1 rounded-lg bg-indigo-100 hover:bg-indigo-200 text-indigo-800 text-xs font-semibold shrink-0"
+              >
+                คัดลอก
+              </button>
+            </div>
+          </div>
+
+          <a
+            id="cloudWebAppOpenBtn"
+            href="https://wat-ratbamrung-lesson-plan.netlify.app"
+            target="_blank"
+            class="w-full py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold text-center shadow-sm transition flex items-center justify-center gap-1.5"
+          >
+            <i class="fa-solid fa-up-right-from-square"></i> เปิดเว็บแอปออนไลน์ (Cloud URL)
+          </a>
+        </div>
+
+        <!-- กล่องที่ 2: ลิงก์เครือข่าย Wi-Fi ภายในโรงเรียน (LAN Server) -->
+        <div class="p-4 rounded-2xl bg-emerald-50/70 border border-emerald-200 flex flex-col justify-between space-y-3">
+          <div class="space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="px-2.5 py-0.5 rounded-full bg-emerald-600 text-white text-xs font-bold">
+                ๒. เครือข่าย Wi-Fi โรงเรียน (LAN)
+              </span>
+              <span class="text-[11px] text-emerald-700 font-semibold">
+                <i class="fa-solid fa-wifi mr-1"></i>เชื่อมต่อคลังไฟล์เครื่องแม่ข่ายโดยตรง
+              </span>
+            </div>
+            <p class="text-xs text-slate-600">
+              เมื่อเชื่อมต่อ Wi-Fi วงเดียวกับเครื่องคอมพิวเตอร์แม่ข่าย สามารถสแกน QR Code นี้เพื่อซิงค์ไฟล์เข้าโฟลเดอร์ <code>uploads/</code> โดยตรง
+            </p>
+            <div class="bg-white p-3 rounded-2xl border border-emerald-100 flex items-center justify-center">
+              <div id="lanQrCodeContainer" class="p-2 bg-white rounded-xl"></div>
+            </div>
+            <div class="bg-white px-3 py-2 rounded-xl border border-emerald-200 flex items-center justify-between gap-2">
+              <input
+                type="text"
+                id="lanWebAppUrlInput"
+                readonly
+                value="http://192.168.1.5:8080"
+                class="w-full text-xs font-mono text-emerald-900 bg-transparent focus:outline-none"
+              />
+              <button
+                type="button"
+                onclick="copyUrlText('lanWebAppUrlInput', 'คัดลอกลิงก์ Wi-Fi โรงเรียน (LAN) แล้ว!')"
+                class="px-2.5 py-1 rounded-lg bg-emerald-100 hover:bg-emerald-200 text-emerald-800 text-xs font-semibold shrink-0"
+              >
+                คัดลอก
+              </button>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            onclick="triggerPwaInstall()"
+            class="w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold text-center shadow-sm transition flex items-center justify-center gap-1.5"
+          >
+            <i class="fa-solid fa-download"></i> ติดตั้งเป็นแอปลงหน้าจออุปกรณ์นี้ (Install App)
+          </button>
+        </div>
+      </div>
+
+      <!-- คำแนะนำการติดตั้งเป็นไอคอนแอปบนมือถือ / แท็บเล็ต / คอมพิวเตอร์ -->
+      <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2 text-xs text-slate-700">
+        <div class="font-heading font-bold text-slate-900 flex items-center gap-1.5">
+          <i class="fa-solid fa-wand-magic-sparkles text-indigo-600"></i>
+          <span>วิธีเพิ่มไอคอนแอป "ส่งแผน รร.วัดราษฎร์ฯ" ไว้บนหน้าจอโฮม (ใช้งานเต็มจอเหมือนแอปทั่วไป)</span>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1">
+          <div class="bg-white p-3 rounded-xl border border-slate-200">
+            <div class="font-bold text-slate-900 mb-0.5"><i class="fa-brands fa-apple mr-1"></i>iPhone / iPad (Safari)</div>
+            <p class="text-[11px] text-slate-600">เปิดลิงก์ใน Safari → แตะปุ่ม <strong>แชร์ (Share)</strong> ด้านล่าง → เลือก <strong>"เพิ่มไปยังหน้าจอโฮม" (Add to Home Screen)</strong></p>
+          </div>
+          <div class="bg-white p-3 rounded-xl border border-slate-200">
+            <div class="font-bold text-slate-900 mb-0.5"><i class="fa-brands fa-android mr-1 text-emerald-600"></i>Android (Chrome)</div>
+            <p class="text-[11px] text-slate-600">กดปุ่ม <strong>"ติดตั้งเป็นแอป"</strong> ด้านบน หรือแตะเมนู ⋮ มุมขวาบน → เลือก <strong>"ติดตั้งแอป" (Install App)</strong></p>
+          </div>
+          <div class="bg-white p-3 rounded-xl border border-slate-200">
+            <div class="font-bold text-slate-900 mb-0.5"><i class="fa-solid fa-laptop mr-1 text-indigo-600"></i>Windows / Mac (Chrome/Edge)</div>
+            <p class="text-[11px] text-slate-600">คลิกไอคอน <strong>ติดตั้งแอป (รูปหน้าจอมีลูกศรลง)</strong> บนแถบ URL ด้านขวาบน เพื่อเปิดเป็นโปรแกรมบน Desktop</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================================================================== -->
+  <!-- แถบเมนูด้านล่างสำหรับโทรศัพท์มือถือและแท็บเล็ต (Mobile Bottom Navigation Bar) -->
+  <!-- ================================================================== -->
+  <nav
+    id="mobileBottomNav"
+    class="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200 shadow-lg safe-area-bottom"
+  >
+    <div class="grid grid-cols-5 h-16 max-w-lg mx-auto">
+      <button
+        id="mob-nav-home"
+        onclick="switchTab('home')"
+        class="flex flex-col items-center justify-center gap-1 text-[11px] font-semibold text-indigo-600"
+      >
+        <i class="fa-solid fa-house-user text-base"></i>
+        <span>หน้าแรก</span>
+      </button>
+      <button
+        id="mob-nav-create"
+        onclick="switchTab('create')"
+        class="flex flex-col items-center justify-center gap-1 text-[11px] font-medium text-slate-500"
+      >
+        <i class="fa-solid fa-cloud-arrow-up text-base"></i>
+        <span>ส่งแผน</span>
+      </button>
+      <button
+        id="mob-nav-list"
+        onclick="switchTab('list')"
+        class="flex flex-col items-center justify-center gap-1 text-[11px] font-medium text-slate-500"
+      >
+        <i class="fa-solid fa-file-contract text-base"></i>
+        <span>อนุมัติแผน</span>
+      </button>
+      <button
+        id="mob-nav-storage"
+        onclick="switchTab('storage')"
+        class="flex flex-col items-center justify-center gap-1 text-[11px] font-medium text-slate-500"
+      >
+        <i class="fa-solid fa-folder-tree text-base"></i>
+        <span>คลังไฟล์</span>
+      </button>
+      <button
+        id="mob-nav-settings"
+        onclick="switchTab('settings')"
+        class="flex flex-col items-center justify-center gap-1 text-[11px] font-medium text-slate-500"
+      >
+        <i class="fa-solid fa-database text-base"></i>
+        <span>ฐานข้อมูล</span>
+      </button>
+    </div>
+  </nav>
+
+  <div id="toastContainer" class="fixed bottom-20 lg:bottom-5 right-5 z-50 space-y-2"></div>
+
+  <script src="js/mock-data.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

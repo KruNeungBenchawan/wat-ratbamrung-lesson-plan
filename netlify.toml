@@ -1,0 +1,9 @@
+[build]
+  publish = "lesson-plan-system"
+  command = "echo 'Static Web App Ready'"
+
+[[headers]]
+  for = "/uploads/*"
+  [headers.values]
+    Access-Control-Allow-Origin = "*"
+    Cache-Control = "public, max-age=3600"
